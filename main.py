@@ -1,9 +1,10 @@
 import pygame as pg
 import constants as c
 import panels as p
+import save_manager as sm
 from Buttons import Button
 
-money = 0
+data = sm.LoadSave()
 screen = pg.display.set_mode((c.Height, c.Width))
 pg.display.set_caption("CryptoClicker")
 
@@ -25,9 +26,9 @@ while running:
     
     for event in pg.event.get():
         if event.type == pg.MOUSEBUTTONDOWN:
-            money += 1
-            print(f"clicked + you have: {money}")
+            data["money"] += data["btc_per_click"]
         if event.type == pg.QUIT:
+            sm.SaveGame(data)
             running = False
           
           
@@ -40,7 +41,7 @@ while running:
     pg.draw.rect(screen, (80, 80, 80), p.reportBugPanel, border_radius=10)
     pg.draw.rect(screen, (80, 80, 80), p.StatsPanel, border_radius=10)
     pg.draw.rect(screen, (29, 29, 29), p.MoneyPanel, border_top_left_radius=10, border_top_right_radius=10)
-    money_surf = c.font.render(f"{money} BTC", True, "white")
+    money_surf = c.font.render(f"{data['money']} BTC", True, "white")
     money_rect = money_surf.get_rect(center=p.MoneyPanel.center)
     screen.blit(money_surf, money_rect)
     MainButton.draw(screen)
@@ -48,4 +49,5 @@ while running:
 
     pg.display.flip()
     clock.tick(c.FPS)
+    
 pg.quit()

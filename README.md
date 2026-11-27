@@ -10,7 +10,7 @@ you click the bitcoin get money and later buy upgrades so it mines for you
 - ui layout (main window, stats, upgrades panel)
 
 ## todo
-- json save/load system
+- ~~json save/load system~~
 - upgrades & passive income
 - settings + bug report buttons
 
