@@ -15,5 +15,5 @@ you click the bitcoin get money and later buy upgrades so it mines for you
 - settings + bug report buttons
 
 ## how to run
-pip install pygame-ce
-python main.py
+1. Download `CryptoClicker.exe` from releases (or `dist/` folder)
+2. Run `CryptoClicer.exe` (it will auto-create `save-json` on first launch)

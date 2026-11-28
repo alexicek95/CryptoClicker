@@ -3,6 +3,12 @@ import constants as c
 import panels as p
 import save_manager as sm
 from Buttons import Button
+import sys, os
+
+def ResourcePath(RelativePath):
+    # Get absolute path to resource, works for dev and for PyInstaller (--onefile)
+    BasePath = getattr(sys, '_MEIPASS', os.path.abspath("."))
+    return os.path.join(BasePath, RelativePath)
 
 data = sm.LoadSave()
 screen = pg.display.set_mode((c.Height, c.Width))
@@ -13,7 +19,7 @@ pg.init()
 clock = pg.time.Clock()
 
 # images + drawing
-CryptoImgBTC = pg.image.load("assets/crypto/btc-branded-128.png").convert_alpha()
+CryptoImgBTC = pg.image.load(ResourcePath("assets/crypto/btc-branded-128.png")).convert_alpha()
 
 
 # buttons
