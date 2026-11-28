@@ -30,29 +30,30 @@ class ModalManager:
         return self.active_modal is not None
     
     def HandleClick(self, pos):
-        if self.btn_reset.collidepoint(pos):
-            return "reset"
-        
+        if not self.IsOpen():
+            return None
+
         if not self.box.collidepoint(pos) or self.btn_close.collidepoint(pos):
             self.Close()
             return None
-        
+
         if self.active_modal == "settings":
             if self.btn_save.collidepoint(pos):
                 self.confirm_reset = False
                 return "save"
             if self.btn_reset.collidepoint(pos):
                 if not self.confirm_reset:
-                    self.confirm_reset = None
+                    self.confirm_reset = True
                     return None
                 self.confirm_reset = False
                 return "reset"
-        
+
         elif self.active_modal == "bug":
             if self.btn_github.collidepoint(pos):
                 webbrowser.open(self.github_url)
                 self.Close()
-                
+                return None
+
         return None
     
     def Draw(self, surface):
@@ -83,7 +84,7 @@ class ModalManager:
             title = self.title_font.render("Report a Bug", True, "White")
             surface.blit(title, title.get_rect(center=(self.box.centerx, self.box.y + 35)))
             
-            info1 = self.btn_font.render("Found a glitch or balance issue ?", True, (210, 210, 210))
+            info1 = self.btn_font.render("Found a glitch or balance issue?", True, (210, 210, 210))
             info2 = self.btn_font.render("Open an issue on GitHub:", True, (210, 210, 210))
             surface.blit(info1, info1.get_rect(center=(self.box.centerx, self.box.y + 80)))
             surface.blit(info2, info2.get_rect(center=(self.box.centerx, self.box.y + 105)))
