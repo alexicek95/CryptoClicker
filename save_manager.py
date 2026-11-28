@@ -4,12 +4,17 @@ import time
 SaveFile = "save.json"
 
 DefaultData = {
-    "money": 0,
+   "money": 0,
+    "total_earned": 0,
     "btc_per_click": 1,
     "btc_per_sec": 0,
     "better_mouse": 0,
     "usb_miner": 0,
     "gpu_rig": 0,
+    "overclock_script": 0,
+    "asic_miner": 0,
+    "mining_farm": 0,
+    "quantum_rig": 0,
     "last_saved": 0
 }
 
@@ -28,6 +33,11 @@ def SaveGame(data):
     data["last_saved"] = time.time()
     with open(SaveFile, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=4)
+        
+def ResetSave():
+    fresh_data = DefaultData.copy()
+    SaveGame(fresh_data)
+    return fresh_data
         
 def CalculatedOfflineEarnings(data):
     last_saved = data.get("last_saved", 0)
