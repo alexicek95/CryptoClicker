@@ -16,6 +16,9 @@ def ResourcePath(RelativePath):
 
 
 data = sm.LoadSave()
+offline_btc = sm.CalculatedOfflineEarnings(data)
+if offline_btc > 0:
+    data["money"] += offline_btc
 
 pg.init()
 screen = pg.display.set_mode((c.Height, c.Width))
@@ -58,15 +61,15 @@ while running:
             if btc_rect.collidepoint(event.pos):
                 earned = data["btc_per_click"]
                 data["money"] += earned
-            
+
                 BTCScale = 1.12
                 FloatingTexts.append(FloatingText(event.pos[0], event.pos[1] - 15, f"+ {earned}", FloatFont))
-       
+
         if event.type == pg.QUIT:
             sm.SaveGame(data)
             running = False
 
-    # Passive income every second        
+    # Passive income every second 
     CurrentTime = pg.time.get_ticks()
     if CurrentTime - LastTick >= 1000:
         passive_earned = data.get("btc_per_sec", 0)
@@ -76,16 +79,17 @@ while running:
                 FloatingText(btc_rect.centerx, btc_rect.top - 10, f"+ {passive_earned}", FloatFont, color=(120, 255, 140))
             )
         LastTick = CurrentTime
+
     if BTCScale > 1.0:
         BTCScale -= 0.02
         if BTCScale < 1.0:
             BTCScale = 1.0
-            
+
     for ft in FloatingTexts[:]:
         ft.update()
         if ft.IsDead():
             FloatingTexts.remove(ft)
-  
+
     # drawing
     screen.fill("White")
     pg.draw.rect(screen, (40, 30, 30), p.mainwindow, border_radius=12)
@@ -96,7 +100,7 @@ while running:
     pg.draw.rect(screen, (29, 29, 29), p.MoneyPanel, border_top_left_radius=10, border_top_right_radius=10)
 
     # Render balance in Money Panel
-    money_surf = c.font.render(f"{data['money']} BTC", True, "white")
+    money_surf = c.font.render(f"{c.FormatingNumber(data['money'])} BTC", True, "white")
     money_rect = money_surf.get_rect(center=p.MoneyPanel.center)
     screen.blit(money_surf, money_rect)
 
@@ -108,13 +112,13 @@ while running:
 
     for upg in upgrades:
         upg.DrawAndBuy(screen, data)
-        
+
     scaled_w = int(CryptoImgBTC.get_width() * BTCScale)
     scaled_h = int(CryptoImgBTC.get_height() * BTCScale)
     scaled_btc = pg.transform.smoothscale(CryptoImgBTC, (scaled_w, scaled_h))
     scaled_rect = scaled_btc.get_rect(center=MainButton.rect.center)
     screen.blit(scaled_btc, scaled_rect)
-    
+
     for ft in FloatingTexts:
         ft.draw(screen)
 
