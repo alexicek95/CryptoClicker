@@ -11,7 +11,7 @@ you click the bitcoin get money and later buy upgrades so it mines for you
 
 ## todo
 - ~~json save/load system~~
-- upgrades & passive income
+- ~~upgrades & passive income~~
 - settings + bug report buttons
 
 ## how to run
