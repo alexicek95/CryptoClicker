@@ -1,0 +1,129 @@
+import random
+import pygame as pg
+import src.core.constants as c
+import src.ui.panels as p 
+import src.core.save_manager as sm
+from src.ui.upgrades import UpgradeCard
+from src.ui.effects import FloatingText, GoldenBitcoin
+
+class GameState:
+    def __init__(self, small_font, float_font, btc_rect):
+        # Fonts and main coin hitbox
+        self.small_font = small_font
+        self.float_font = float_font
+        self.btc_rect = btc_rect
+        
+        # Core game data and UI lists
+        self.data = sm.LoadSave()
+        self.upgrades = self.CreateUpgrades()
+        self.floating_texts = []
+        self.scroll_y = 0
+        self.btc_scale = 1.0
+        
+        # Active mechanics
+        self.combo_charge = 0.0
+        self.golden_btc = None
+        self.golden_spawn_timer = random.randint(25 * 60, 45 * 60)
+        self.bull_run_frames = 0
+        self.last_tick = pg.time.get_ticks()
+        
+        # Offline earnings on startup 
+        offline_btc = sm.CalculatedOfflineEarnings(self.data)
+        if offline_btc > 0:
+            self.data["money"] += offline_btc
+            self.data["total_earned"] = self.data.get("total_earned", 0) + offline_btc
+            self.floating_texts.append(
+                FloatingText(btc_rect.centerx, btc_rect.top - 25, f"Offline: +{c.FormatingNumber(offline_btc)}", float_font, color=(120, 255, 140))
+            )
+    
+    def CreateUpgrades(self):
+        # Build upgrade cards with scaled costs
+        card_w = p.upgrade_panel.width - 20
+        card_x = p.upgrade_panel.x + 10
+        card_y = p.upgrade_panel.y + 15
+        items = [
+            ("Better Mouse", 15, 1, "click", "better_mouse"),
+            ("USB Miner", 65, 1, "passive", "usb_miner"),
+            ("Overclock Script", 150, 5, "click", "overclock_script"),
+            ("GPU Rig", 350, 12, "passive", "gpu_rig"),
+            ("ASIC Miner", 1200, 55, "passive", "asic_miner"),
+            ("Mining Farm", 7500, 320, "passive", "mining_farm"),
+            ("Quantum Rig", 50000, 2000, "passive", "quantum_rig"),
+        ]
+        cards = []
+        for i, (name, base_cost, bonus, upg_type, key) in enumerate(items):
+            scaled_cost = int(base_cost * (1.5 ** self.data.get(key, 0)))
+            unlock_threshold = max(0, base_cost - 50)
+            cards.append(UpgradeCard(card_x, card_y + i * 74, card_w, 62, name, scaled_cost, bonus, upg_type, key, self.small_font, unlock_threshold))
+        return cards
+    
+    def ClickMainCoin(self, pos):
+        # Handle main coin click, combo, crits, and event multipliers
+        self.combo_charge = min(100.0, self.combo_charge + 12.0)
+        combo_multi = self.GetComboMultiplier()
+
+        is_crit = random.random() < 0.08
+        crit_multi = 3.0 if is_crit else 1.0
+        event_multi = 3 if self.bull_run_frames > 0 else 1
+
+        earned = int(self.data["btc_per_click"] * combo_multi * crit_multi * event_multi)
+        self.data["money"] += earned
+        self.data["total_earned"] = self.data.get("total_earned", 0) + earned
+        self.data["total_clicks"] = self.data.get("total_clicks", 0) + 1
+        if is_crit:
+            self.data["crit_clicks"] = self.data.get("crit_clicks", 0) + 1
+
+        self.btc_scale = 1.18 if is_crit else 1.12
+        label = f"CRIT +{c.FormatingNumber(earned)}!" if is_crit else f"+{c.FormatingNumber(earned)}"
+        col = (255, 90, 90) if is_crit else (255, 215, 0)
+        self.floating_texts.append(FloatingText(pos[0], pos[1] - 15, label, self.float_font, color=col))
+        
+    def GetComboMultiplier(self):
+        # Return multiplier based on combo bar charge
+        if self.combo_charge >= 85:
+            return 2.0
+        if self.combo_charge >= 50:
+            return 1.5
+        return 1.0
+    
+    def Update(self):
+        # 1 second timer for playtime and passive income
+        current_time = pg.time.get_ticks()
+        if current_time - self.last_tick >= 1000:
+            self.data["playtime_sec"] = self.data.get("playtime_sec", 0) + 1
+            event_multi = 3 if self.bull_run_frames > 0 else 1
+            passive_earned = self.data.get("btc_per_sec", 0) * event_multi
+            if passive_earned > 0:
+                self.data["money"] += passive_earned
+                self.data["total_earned"] = self.data.get("total_earned", 0) + passive_earned
+                self.floating_texts.append(
+                    FloatingText(self.btc_rect.centerx, self.btc_rect.top - 10, f"+{c.FormatingNumber(passive_earned)}", self.float_font, color=(120, 255, 140))
+                )
+            self.last_tick = current_time
+
+        # Decay combo bar and Bull Run timer
+        if self.combo_charge > 0:
+            self.combo_charge = max(0.0, self.combo_charge - 0.35)
+        if self.bull_run_frames > 0:
+            self.bull_run_frames -= 1
+
+        # Manage Golden Bitcoin spawn and lifetime
+        if self.golden_btc is not None:
+            self.golden_btc.update()
+            if self.golden_btc.IsDead():
+                self.golden_btc = None
+        else:
+            self.golden_spawn_timer -= 1
+            if self.golden_spawn_timer <= 0:
+                self.golden_btc = GoldenBitcoin(p.main_window)
+                self.golden_spawn_timer = random.randint(45 * 60, 80 * 60)
+
+        # Return coin scale to normal
+        if self.btc_scale > 1.0:
+            self.btc_scale = max(1.0, self.btc_scale - 0.02)
+
+        # Update and remove expired floating texts
+        for ft in self.floating_texts[:]:
+            ft.update()
+            if ft.IsDead():
+                self.floating_texts.remove(ft)

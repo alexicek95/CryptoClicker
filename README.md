@@ -9,7 +9,7 @@ you click the bitcoin get money and later buy upgrades so it mines for you
 ## **How to run**
 
 1. Download `CryptoClicker.exe` from releases.
-2. Run `CryptoClicer.exe` (it will auto-create `save-json` on first launch).
+2. Run `CryptoClicker.exe` (it will auto-create `save.json` on first launch).
 3. If you see only one upgrade now, dont worry if you earn some milestone it will appear to you. 
 
 ---
@@ -49,4 +49,4 @@ you click the bitcoin get money and later buy upgrades so it mines for you
 ---
 ## **Usage of AI**
 
-I slightly used ai for basic save system, because i didnt know how it works and i think i understand it now.
+I slightly used ai for basic save system, because i didnt know how it works and i think i understand it now, and also for a bit of help with reorganizing the project folder structure in the explorer so the code stays clean.

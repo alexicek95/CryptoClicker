@@ -1,5 +1,5 @@
 import pygame as pg
-import constants as c
+import src.core.constants as c
 
 class UpgradeCard:
     def __init__(self, x, y, width, height, name, cost, bonus, upgrade_type, key, font, unlock_at=0):

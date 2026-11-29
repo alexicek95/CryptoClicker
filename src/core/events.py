@@ -1,0 +1,56 @@
+import pygame as pg
+import src.ui.panels as p
+import src.core.save_manager as sm
+from src.ui.effects import FloatingText
+
+def HandleEvents(state, modals, mouse_pos):
+    # Process all user input events
+    for event in pg.event.get():
+        if event.type == pg.QUIT:
+            # Before closing window game will save
+            sm.SaveGame(state.data)
+            return False
+        
+        if event.type == pg.KEYDOWN and event.key == pg.K_ESCAPE:
+            # Toggle settings modal with ESC
+            if modals.IsOpen():
+                modals.Close()
+            else:
+                modals.Open("settings")
+                
+        if event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
+            if modals.IsOpen():
+                # Handle modal buttons when open
+                action = modals.HandleClick(event.pos)
+                if action == "save":
+                    sm.SaveGame(state.data)
+                    state.floating_texts.append(FloatingText(modals.box.centerx, modals.box.top - 15, "Game Saved!", state.float_font, color=(120, 255, 140)))
+                elif action == "reset":
+                    state.data = sm.ResetSave()
+                    state.upgrades = state.CreateUpgrades()
+                    state.scroll_y = 0
+                    state.floating_texts.append(FloatingText(modals.box.centerx, modals.box.top - 15, "Progress Reset!", state.float_font, color=(255, 100, 100)))
+                
+            else:
+                # Handle gameplay clicks
+                if p.settings_panel.collidepoint(event.pos):
+                    modals.Open("settings")
+                elif p.report_bug_panel.collidepoint(event.pos):
+                    modals.Open("bug")
+                elif state.golden_btc is not None and state.golden_btc.rect.collidepoint(event.pos):
+                    state.golden_btc = None
+                    state.bull_run_frames = 15 * 60
+                    state.floating_texts.append(FloatingText(event.pos[0], event.pos[1] - 20, "BULL RUN! 3x INCOME FOR 15s", state.float_font, color=(255, 255, 60)))
+                elif state.btc_rect.collidepoint(event.pos):
+                    state.ClickMainCoin(event.pos)
+                        
+        if event.type == pg.MOUSEWHEEL and not modals.IsOpen():
+            # Scroll upgrade list when hovering over shop
+            if p.upgrade_panel.collidepoint(mouse_pos):
+                state.scroll_y += event.y * 25
+                unlocked_count = sum(1 for u in state.upgrades if u.IsUnlocked(state.data))
+                total_h = unlocked_count * 74 + 20
+                min_scroll = min(0, p.upgrade_panel.height - total_h)
+                state.scroll_y = max(min_scroll, min(0, state.scroll_y))
+                    
+    return True

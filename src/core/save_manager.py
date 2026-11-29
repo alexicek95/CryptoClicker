@@ -1,10 +1,10 @@
 import json 
 import time
 
-SaveFile = "save.json"
+save_file = "save.json"
 
-DefaultData = {
-   "money": 0,
+default_data = {
+    "money": 0,
     "total_earned": 0,
     "total_clicks": 0,
     "crit_clicks": 0,
@@ -18,40 +18,46 @@ DefaultData = {
     "asic_miner": 0,
     "mining_farm": 0,
     "quantum_rig": 0,
-    "last_saved": 0
-    
+    "last_saved": 0   
 }
 
 def LoadSave():
+    # Load progress from JSON or create a new save
     try:
-        with open(SaveFile, "r", encoding="utf-8") as f:
+        with open(save_file, "r", encoding="utf-8") as f:
             loaded = json.load(f)
-            for key, val in DefaultData.items():
+            for key, val in default_data.items():
                 loaded.setdefault(key, val)
             return loaded
     except (FileNotFoundError, json.JSONDecodeError):
-        SaveGame(DefaultData)
-        return DefaultData.copy()
-    
+        SaveGame(default_data)
+        return default_data.copy()
+
+
 def SaveGame(data):
+    # Save current progress with timestamp
     data["last_saved"] = time.time()
-    with open(SaveFile, "w", encoding="utf-8") as f:
+    with open(save_file, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=4)
-        
+
+
 def ResetSave():
-    fresh_data = DefaultData.copy()
+    # Wipe progress back to defaults
+    fresh_data = default_data.copy()
     SaveGame(fresh_data)
     return fresh_data
-        
+
+
 def CalculatedOfflineEarnings(data):
+    # Calculate passive BTC earned while offline, max 8 hours
     last_saved = data.get("last_saved", 0)
     btc_per_sec = data.get("btc_per_sec", 0)
     if last_saved <= 0 or btc_per_sec <= 0:
         return 0
-    
+
     seconds_afk = int(time.time() - last_saved)
     if seconds_afk < 5:
         return 0
-    
+
     capped_seconds = min(seconds_afk, 8 * 3600)
     return capped_seconds * btc_per_sec

@@ -1,11 +1,14 @@
 import pygame as pg
+
 pg.init()
-Height = 1000
-Width = 600
+# Main Window resolution
+height = 600
+width = 1000
 FPS = 60
 font = pg.font.Font(None, 32)
 
 def FormatingNumber(num):
+    # Format large numbers with K, M, B and other suffixes
     if num < 1000:
         return str(int(num))
     suffixes = ["", "K", "M", "B", "T", "Qa", "Qi"]
