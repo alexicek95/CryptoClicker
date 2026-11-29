@@ -7,7 +7,7 @@ import panels as p
 import save_manager as sm
 from Buttons import Button
 from upgrades import UpgradeCard
-from effects import FloatingText
+from effects import FloatingText, GoldenBitcoin
 from modals import ModalManager
 
 
@@ -75,6 +75,11 @@ LastTick = pg.time.get_ticks()
 # Combo charge
 combo_charge = 0.0
 
+# In-Game events
+golden_btc = None
+golden_spawn_timer = random.randint(25 * 60, 45 * 60)
+bull_run_frames = 0
+
 running = True
 while running:
     mouse_pos = pg.mouse.get_pos()
@@ -97,6 +102,10 @@ while running:
                     modals.Open("settings")
                 elif p.reportBugPanel.collidepoint(event.pos):
                     modals.Open("bug")
+                elif golden_btc is not None and golden_btc.rect.collidepoint(event.pos):
+                    golden_btc = None
+                    bull_run_frames = 15 * 60
+                    FloatingTexts.append(FloatingText(event.pos[0], event.pos[1] - 20, "BULL RUN! 3x INCOME FOR 15s", FloatFont, color=(255, 255, 60)))             
                 elif btc_rect.collidepoint(event.pos):
                     # Combo + multi 
                     combo_charge = min(100.0, combo_charge + 12.0)
@@ -104,8 +113,9 @@ while running:
                     
                     is_crit = random.random() < 0.08
                     crit_multi = 3.0 if is_crit else 1.0
+                    event_multi = 3 if bull_run_frames > 0 else 1
                     
-                    earned = int(data["btc_per_click"] * combo_multi * crit_multi)
+                    earned = int(data["btc_per_click"] * combo_multi * crit_multi * event_multi)
                     data["money"] += earned
                     data["total_earned"] = data.get("total_earned", 0) + earned
                     data["total_clicks"] = data.get("total_clicks", 0) + 1
@@ -139,7 +149,8 @@ while running:
     CurrentTime = pg.time.get_ticks()
     if CurrentTime - LastTick >= 1000:
         data["playtime_sec"] = data.get("playtime_sec", 0) + 1
-        passive_earned = data.get("btc_per_sec", 0)
+        event_multi = 3 if bull_run_frames > 0 else 1
+        passive_earned = data.get("btc_per_sec", 0) * event_multi
         if passive_earned > 0:
             data["money"] += passive_earned
             data["total_earned"] = data.get("total_earned", 0) + passive_earned
@@ -150,6 +161,19 @@ while running:
 
     if combo_charge > 0:
         combo_charge = max(0.0, combo_charge - 0.35)
+        
+    if bull_run_frames > 0:
+        bull_run_frames -= 1
+        
+    if golden_btc is not None:
+        golden_btc.update()
+        if golden_btc.IsDead():
+            golden_btc = None
+    else:
+        golden_spawn_timer -= 1
+        if golden_spawn_timer <= 0:
+            golden_btc = GoldenBitcoin(p.mainwindow)
+            golden_spawn_timer = random.randint(45 * 60, 80 * 60)
 
     if BTCScale > 1.0:
         BTCScale -= 0.02
@@ -226,6 +250,14 @@ while running:
     combo_multi = 2.0 if combo_charge >= 85 else (1.5 if combo_charge >= 50 else 1.0)
     combo_lbl = SmallFont.render(f"Combo: {combo_multi}x", True, (220, 220, 220))
     screen.blit(combo_lbl, combo_lbl.get_rect(center=(bar_rect.centerx, bar_rect.bottom + 14)))
+
+    if golden_btc is not None:
+        golden_btc.draw(screen, FloatFont)
+    
+    if bull_run_frames > 0:
+        secs_left = (bull_run_frames // 60) + 1
+        buff_surf = SmallFont.render(f"BULL RUN 3x: {secs_left}s", True, (255, 220, 60))
+        screen.blit(buff_surf, buff_surf.get_rect(center=(p.mainwindow.centerx, p.mainwindow.top + 25)))
 
     # Draw active modal (Settings / Bug Report)
     modals.Draw(screen)

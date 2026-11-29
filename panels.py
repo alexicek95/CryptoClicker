@@ -1,10 +1,8 @@
 import pygame as pg
 import constants as c
-screen = pg.display.set_mode((c.Height, c.Width))
-pg.init
 
 mainwindow = pg.Rect(0, 0, 500, 585)
-mainwindow.center = screen.get_rect().center
+mainwindow.center = (c.Height // 2, c.Width // 2)
 UpgradePanel = pg.Rect(0, 0, 210, 585)
 UpgradePanel.topleft = (mainwindow.right + 20, mainwindow.top)
 settingsPanel = pg.Rect(0, 0, 45, 45)
