@@ -13,6 +13,11 @@ you click the bitcoin get money and later buy upgrades so it mines for you
 3. If you see only one upgrade now, dont worry if you earn some milestone it will appear to you. 
 
 ---
+## Why I did this game ?
+
+i think its because i like clicking/grind games like cookie clicker and wanted to see if i can actually build one myself from scratch in python. (except some little bugs and economy in this game, yes i can)
+
+---
 ## **What works right now**
 
 - clicking btc + money counter
@@ -49,4 +54,4 @@ you click the bitcoin get money and later buy upgrades so it mines for you
 ---
 ## **Usage of AI**
 
-I slightly used ai for basic save system, because i didnt know how it works and i think i understand it now, and also for a bit of help with reorganizing the project folder structure in the explorer so the code stays clean.
+I slightly used ai for basic save system, because i didnt know how it works and i think i understand it now, and also for a bit of help with reorganizing the project folder structure in the explorer so the code stays clean + for comments, picking color palettes for things like click or floating effects and UI, and i've had a problems with [main.py](main.py#L12-L15) + some small bugs mostly in ":" or indentation. I mainly just want to learn how to make games, right now I'm starting out in pygame, and hopefully one day I'll reach a bigger goal like C++.
