@@ -5,22 +5,34 @@ import src.ui.panels as p
 
 class Renderer:
     def __init__(self, small_font, float_font, btc_img):
-        # Store fonts and coin sprite / Uložení fontů a obrázku mince
+        # Store fonts and coin sprite 
         self.small_font = small_font
         self.float_font = float_font
         self.btc_img = btc_img
 
+    def GetBuyModeRects(self):
+        modes = [1, 10, "MAX"]
+        gap = 6
+        btn_w = (p.upgrade_panel.width - 20 - gap * 2) // 3
+        btn_h = 26
+        y = p.upgrade_panel.y + 10
+        rects = []
+        for i, mode in enumerate(modes):
+            x = p.upgrade_panel.x + 10 + i * (btn_w + gap)
+            rects.append((mode, pg.Rect(x, y, btn_w, btn_h)))
+        return rects
+    
     def Draw(self, screen, state, modals, mouse_pos):
-        # Clear background / Vyčištění pozadí
+        # Clear background 
         screen.fill("White")
 
-        # Draw main layout panels / Vykreslení hlavních panelů rozhraní
+        # Draw main layout panels 
         pg.draw.rect(screen, (40, 30, 30), p.main_window, border_radius=12)
         pg.draw.rect(screen, (72, 68, 68), p.upgrade_panel, border_radius=10)
         pg.draw.rect(screen, (80, 80, 80), p.stats_panel, border_radius=10)
         pg.draw.rect(screen, (29, 29, 29), p.money_panel, border_top_left_radius=10, border_top_right_radius=10)
 
-        # Draw top-left buttons (SET / BUG) / Vykreslení horních levých tlačítek
+        # Draw top-left buttons (SET / BUG / PRG) 
         set_col = (105, 105, 105) if p.settings_panel.collidepoint(mouse_pos) else (80, 80, 80)
         bug_col = (105, 105, 105) if p.report_bug_panel.collidepoint(mouse_pos) else (80, 80, 80)
         can_prestige = state.GetClaimableShards() > 0
@@ -39,24 +51,35 @@ class Renderer:
         screen.blit(bug_lbl, bug_lbl.get_rect(center=p.report_bug_panel.center))
         screen.blit(prg_lbl, prg_lbl.get_rect(center=p.prestige_panel.center))
 
-        # Draw current balance / Vykreslení aktuálního zůstatku
+        # Draw current balance 
         money_surf = c.font.render(f"{c.FormatingNumber(state.data['money'])} BTC", True, "white")
         screen.blit(money_surf, money_surf.get_rect(center=p.money_panel.center))
 
-        # Draw player stats / Vykreslení statistik hráče
+        # Draw player stats 
         self._DrawStats(screen, state)
+        
+        for mode, rect in self.GetBuyModeRects():
+            is_active = state.buy_mode == mode
+            is_hover = rect.collidepoint(mouse_pos) and not modals.IsOpen()
+            col = (247, 147, 26) if is_active else ((110, 110, 115) if is_hover else (52, 52, 56))
+            pg.draw.rect(screen, col, rect, border_radius=6)
+            label_text = f"{mode}x" if isinstance(mode, int) else mode
+            lbl = self.small_font.render(label_text, True, "white")
+            screen.blit(lbl, lbl.get_rect(center=rect.center))
+        
+        shop_list_rect = pg.Rect(p.upgrade_panel.x, p.upgrade_panel.y + 42, p.upgrade_panel.width, p.upgrade_panel.height - 42)
 
-        # Draw clipped upgrade cards / Vykreslení oříznutých karet vylepšení
+        # Draw clipped upgrade cards 
         if not modals.IsOpen():
             screen.set_clip(p.upgrade_panel)
             for upg in state.upgrades:
-                upg.DrawAndBuy(screen, state.data, p.upgrade_panel, state.scroll_y)
+                upg.DrawAndBuy(screen, state.data, p.upgrade_panel, state.scroll_y, state.buy_mode)
             screen.set_clip(None)
 
-        # Draw main coin and combo bar / Vykreslení hlavní mince a combo lišty
+        # Draw main coin and combo bar 
         self._DrawMainCoin(screen, state)
 
-        # Draw active Golden Bitcoin and Bull Run timer / Vykreslení Golden Bitcoinu a odpočtu Bull Runu
+        # Draw active Golden Bitcoin and Bull Run timer 
         if state.golden_btc is not None:
             state.golden_btc.draw(screen, self.float_font)
 
@@ -65,7 +88,7 @@ class Renderer:
             buff_surf = self.small_font.render(f"BULL RUN 3x: {secs_left}s", True, (255, 220, 60))
             screen.blit(buff_surf, buff_surf.get_rect(center=(p.main_window.centerx, p.main_window.top + 25)))
 
-        # Draw modals and floating numbers on top / Vykreslení modálních oken a plovoucích čísel navrchu
+        # Draw modals and floating numbers on top 
         modals.Draw(screen, state)
         for ft in state.floating_texts:
             ft.draw(screen)

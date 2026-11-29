@@ -18,6 +18,7 @@ class GameState:
         self.upgrades = self.CreateUpgrades()
         self.floating_texts = []
         self.scroll_y = 0
+        self.buy_mode = 1
         self.btc_scale = 1.0
         
         # Active mechanics
@@ -73,7 +74,7 @@ class GameState:
         # Build upgrade cards with scaled costs
         card_w = p.upgrade_panel.width - 20
         card_x = p.upgrade_panel.x + 10
-        card_y = p.upgrade_panel.y + 15
+        card_y = p.upgrade_panel.y + 48
         items = [
             ("Better Mouse", 15, 1, "click", "better_mouse"),
             ("USB Miner", 65, 1, "passive", "usb_miner"),

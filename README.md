@@ -18,6 +18,13 @@ you click the bitcoin get money and later buy upgrades so it mines for you
 i think its because i like clicking/grind games like cookie clicker and wanted to see if i can actually build one myself from scratch in python. (except some little bugs and economy in this game, yes i can)
 
 ---
+## Controls for now
+
+- B - change buy mode 1 / 10 / MAX
+- ESC - settings 
+- Clicks - clicking on crypto will earn you an income
+
+---
 ## **What works right now**
 
 - clicking btc + money counter
@@ -33,7 +40,7 @@ i think its because i like clicking/grind games like cookie clicker and wanted t
 ## **To Do**
 
 - ~~New mechanics(critical clicks and combo bar ?)~~
-- Prestiges when earned for example 1mil or 1billion or any of that
+- ~~Prestiges when earned for example 1mil or 1billion or any of that~~
 - Even more upgrades
 - Add some sort of story like it is in cookieclicker
 - More upgrades at once

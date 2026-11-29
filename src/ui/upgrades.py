@@ -16,19 +16,40 @@ class UpgradeCard:
 
     def IsUnlocked(self, data):
         return data.get("total_earned", data["money"]) >= self.unlock_at or data.get(self.key, 0) > 0
+    
+    def GetBulkInfo(self, money, buy_mode):
+        temp_cost = self.cost
+        total_cost = 0
+        count = 0
         
-    def DrawAndBuy(self, surface, data, panel_rect, scroll_y=0):
+        if buy_mode == "MAX":
+            while money >= total_cost + temp_cost:
+                total_cost += temp_cost
+                temp_cost = int(temp_cost * 1.5)
+                count += 1
+            if count == 0:
+                return 1, self.cost, int(temp_cost * 1.5)
+            return count, total_cost, temp_cost
+        else:
+            target = int(buy_mode)
+            for _ in range(target):
+                total_cost += temp_cost
+                temp_cost = int(temp_cost * 1.5)
+            return target, total_cost, temp_cost
+    
+    def DrawAndBuy(self, surface, data, shop_area, scroll_y=0, buy_mode=1):
         if not self.IsUnlocked(data):
             return
         
         self.rect.y = self.base_y + scroll_y
 
-        if self.rect.bottom < panel_rect.top or self.rect.top > panel_rect.bottom:
+        if self.rect.bottom < shop_area.top or self.rect.top > shop_area.bottom:
             return
 
+        qty, total_cost, next_cost = self.GetBulkInfo(data["money"], buy_mode)
         pos = pg.mouse.get_pos()
-        is_hovered = panel_rect.collidepoint(pos) and self.rect.collidepoint(pos)
-        can_afford = data["money"] >= self.cost
+        is_hovered = shop_area.collidepoint(pos) and self.rect.collidepoint(pos)
+        can_afford = data["money"] >= total_cost
 
         if can_afford:
             background_color = (60, 120, 75) if is_hovered else (45, 95, 60)
@@ -41,23 +62,24 @@ class UpgradeCard:
         if is_hovered and pg.mouse.get_pressed()[0] == 1 and not self.clicked:
             self.clicked = True
             if can_afford:
-                data["money"] -= self.cost
-                data[self.key] = data.get(self.key, 0) + 1
-                self.cost = int(self.cost * 1.5)
+                data["money"] -= total_cost
+                data[self.key] = data.get(self.key, 0) + qty
+                self.cost = next_cost
 
                 if self.upgrade_type == "click":
-                    data["btc_per_click"] += self.bonus
+                    data["btc_per_click"] += self.bonus * qty
                 elif self.upgrade_type == "passive":
-                    data["btc_per_sec"] += self.bonus
+                    data["btc_per_sec"] += self.bonus * qty
 
         if pg.mouse.get_pressed()[0] == 0:
             self.clicked = False
 
         owned = data.get(self.key, 0)
         unit = "/click" if self.upgrade_type == "click" else "/s"
-        title_surface = self.font.render(f"{self.name} (Lvl {owned})", True, "white")
+        qty_tag = f" [x{qty}]" if qty > 1 else ""
+        title_surface = self.font.render(f"{self.name} (Lvl {owned}){qty_tag}", True, "white")
         cost_surface = self.font.render(
-            f"{c.FormatingNumber(self.cost)} BTC (+{c.FormatingNumber(self.bonus)}{unit})",
+            f"{c.FormatingNumber(total_cost)} BTC (+{c.FormatingNumber(self.bonus * qty)}{unit})",
             True,
             (220, 220, 220)
         )

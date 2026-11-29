@@ -11,12 +11,16 @@ def HandleEvents(state, modals, mouse_pos):
             sm.SaveGame(state.data)
             return False
         
-        if event.type == pg.KEYDOWN and event.key == pg.K_ESCAPE:
+        if event.type == pg.KEYDOWN:
+            if event.key == pg.K_ESCAPE:
             # Toggle settings modal with ESC
-            if modals.IsOpen():
-                modals.Close()
-            else:
-                modals.Open("settings")
+                if modals.IsOpen():
+                    modals.Close()
+                else:
+                    modals.Open("settings")
+            elif event.key == pg.K_b and not modals.IsOpen():
+                order = [1, 10, "MAX"]
+                state.buy_mode = order[(order.index(state.buy_mode) + 1) % len(order)]
                 
         if event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
             if modals.IsOpen():
@@ -37,6 +41,19 @@ def HandleEvents(state, modals, mouse_pos):
                         state.floating_texts.append(FloatingText(p.main_window.centerx, p.main_window.centery - 60, f"HARD FORK! +{gained} SHARDS", state.float_font, color=(255, 215, 80)))
                 
             else:
+                modes = [1, 10, "MAX"]
+                gap = 6
+                btn_w = (p.upgrade_panel.width - 20 - gap * 2) // 3
+                clicked_mode = False
+                for i, mode in enumerate(modes):
+                    btn_rect = pg.Rect(p.upgrade_panel.x + 10 + i * (btn_w + gap), p.upgrade_panel.y + 10, btn_w, 26)
+                    if btn_rect.collidepoint(event.pos):
+                        state.buy_mode = mode
+                        clicked_mode = True
+                        break
+                    
+                if clicked_mode:
+                    pass
                 # Handle gameplay clicks
                 if p.settings_panel.collidepoint(event.pos):
                     modals.Open("settings")
