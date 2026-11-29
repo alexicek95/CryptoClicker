@@ -6,6 +6,9 @@ SaveFile = "save.json"
 DefaultData = {
    "money": 0,
     "total_earned": 0,
+    "total_clicks": 0,
+    "crit_clicks": 0,
+    "playtime_sec": 0,
     "btc_per_click": 1,
     "btc_per_sec": 0,
     "better_mouse": 0,
@@ -16,6 +19,7 @@ DefaultData = {
     "mining_farm": 0,
     "quantum_rig": 0,
     "last_saved": 0
+    
 }
 
 def LoadSave():

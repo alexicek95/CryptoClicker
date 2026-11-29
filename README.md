@@ -6,7 +6,14 @@ you click the bitcoin get money and later buy upgrades so it mines for you
 **for now only prototype**
 
 ---
-## what works right now
+## **How to run**
+
+1. Download `CryptoClicker.exe` from releases (or `dist/` folder)
+2. Run `CryptoClicer.exe` (it will auto-create `save-json` on first launch)
+3. If you see only one upgrade now, dont worry if you earn some milestone it will appear to you. 
+
+---
+## **What works right now**
 
 - clicking btc + money counter
 - ui layout (main window, stats, upgrades panel)
@@ -14,11 +21,13 @@ you click the bitcoin get money and later buy upgrades so it mines for you
 - json save/load system
 - upgrades & passive income
 - settings + bug report buttons
+- New mechanics - critical clicks and combo bar
+- Better stats (more things like playtime, total earned and others)
 
 ---
-## To Do
+## **To Do**
 
-- New mechanics(critical clicks and combo bar ?)
+- ~~New mechanics(critical clicks and combo bar ?)~~
 - Prestiges when earned for example 1mil or 1billion or any of that
 - Even more upgrades
 - Add some sort of story like it is in cookieclicker
@@ -29,22 +38,15 @@ you click the bitcoin get money and later buy upgrades so it mines for you
 - Small icons of upgraded things like usb miner, gpu rig and others...
 
 ---
-## Visual Things to do
+## **Visual Things to do**
 
 - Maybe particles
 - Sound effects 
-- Better stats
+- ~~Better stats~~
 - Do some artwork for it (mby own crypto ?)
 - Better UI
 
 ---
-## Usage of AI
+## **Usage of AI**
 
-I slightly used ai for save system, because i dont know how it works, and I hope to get around to it someday.
-
----
-## how to run
-
-1. Download `CryptoClicker.exe` from releases (or `dist/` folder)
-2. Run `CryptoClicer.exe` (it will auto-create `save-json` on first launch)
-3. If you see only one upgrade now, dont worry if you earn some milestone it will appear to you. 
+I slightly used ai for basic save system, because i didnt know how it works and i think i understand it now.

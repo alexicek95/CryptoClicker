@@ -1,5 +1,6 @@
 import sys
 import os
+import random
 import pygame as pg
 import constants as c
 import panels as p
@@ -71,6 +72,9 @@ modals = ModalManager(p.mainwindow.center, MenuFont, SmallFont, "https://github.
 # Passive income timer
 LastTick = pg.time.get_ticks()
 
+# Combo charge
+combo_charge = 0.0
+
 running = True
 while running:
     mouse_pos = pg.mouse.get_pos()
@@ -94,10 +98,23 @@ while running:
                 elif p.reportBugPanel.collidepoint(event.pos):
                     modals.Open("bug")
                 elif btc_rect.collidepoint(event.pos):
-                    earned = data["btc_per_click"]
+                    # Combo + multi 
+                    combo_charge = min(100.0, combo_charge + 12.0)
+                    combo_multi = 2.0 if combo_charge >= 85 else (1.5 if combo_charge >= 50 else 1.0)
+                    
+                    is_crit = random.random() < 0.08
+                    crit_multi = 3.0 if is_crit else 1.0
+                    
+                    earned = int(data["btc_per_click"] * combo_multi * crit_multi)
                     data["money"] += earned
                     data["total_earned"] = data.get("total_earned", 0) + earned
-                    BTCScale = 1.12
+                    data["total_clicks"] = data.get("total_clicks", 0) + 1
+                    if is_crit:
+                        data["crit_clicks"] = data.get("crit_clicks", 0) + 1
+                        
+                    BTCScale = 1.18 if is_crit else 1.12
+                    label = f"CRIT +{c.FormatingNumber(earned)}!" if is_crit else f"+{c.FormatingNumber(earned)}"
+                    col = (255, 90, 90) if is_crit else (255, 215, 0)
                     FloatingTexts.append(FloatingText(event.pos[0], event.pos[1] - 15, f"+{c.FormatingNumber(earned)}", FloatFont))
 
         if event.type == pg.MOUSEWHEEL and not modals.IsOpen():
@@ -121,6 +138,7 @@ while running:
     # Passive income every second
     CurrentTime = pg.time.get_ticks()
     if CurrentTime - LastTick >= 1000:
+        data["playtime_sec"] = data.get("playtime_sec", 0) + 1
         passive_earned = data.get("btc_per_sec", 0)
         if passive_earned > 0:
             data["money"] += passive_earned
@@ -129,6 +147,9 @@ while running:
                 FloatingText(btc_rect.centerx, btc_rect.top - 10, f"+{c.FormatingNumber(passive_earned)}", FloatFont, color=(120, 255, 140))
             )
         LastTick = CurrentTime
+
+    if combo_charge > 0:
+        combo_charge = max(0.0, combo_charge - 0.35)
 
     if BTCScale > 1.0:
         BTCScale -= 0.02
@@ -162,12 +183,22 @@ while running:
     money_rect = money_surf.get_rect(center=p.MoneyPanel.center)
     screen.blit(money_surf, money_rect)
 
-    # Render stats in Stats Panel
-    per_click_surface = SmallFont.render(f"Per click: {c.FormatingNumber(data['btc_per_click'])} BTC", True, "white")
-    per_sec_surface = SmallFont.render(f"Passive: {c.FormatingNumber(data['btc_per_sec'])} BTC/s", True, "white")
-    screen.blit(per_click_surface, (p.StatsPanel.x + 15, p.MoneyPanel.bottom + 20))
-    screen.blit(per_sec_surface, (p.StatsPanel.x + 15, p.MoneyPanel.bottom + 50))
-
+    # New version of rendering stats in Stats Panel
+    total_mins, secs = divmod(data.get("playtime_sec", 0), 60)
+    total_hours, mins = divmod(total_mins, 60)
+    days, hours = divmod(total_hours, 24)
+    stats_lines = [
+        f"Per click: {c.FormatingNumber(data['btc_per_click'])} BTC",
+        f"Passive: {c.FormatingNumber(data['btc_per_sec'])} BTC/s",
+        f"Total: {c.FormatingNumber(data.get('total_earned'))} BTC",
+        f"Clicks: {c.FormatingNumber(data.get('total_clicks'))}",
+        f"Crits: {c.FormatingNumber(data.get('crit_clicks'))}",
+        f"time: {days}d {hours}h {mins}m {secs}s"
+    ]
+    for idx, line in enumerate(stats_lines):
+        surf = SmallFont.render(line, True, "white" if idx < 2 else (210, 215, 225))
+        screen.blit(surf, (p.StatsPanel.x + 15, p.MoneyPanel.bottom + 20 + idx * 28))
+    
     # Draw upgrade cards clipped inside UpgradePanel
     if not modals.IsOpen():
         screen.set_clip(p.UpgradePanel)
@@ -180,6 +211,21 @@ while running:
     scaled_btc = pg.transform.smoothscale(CryptoImgBTC, (scaled_w, scaled_h))
     scaled_rect = scaled_btc.get_rect(center=btc_rect.center)
     screen.blit(scaled_btc, scaled_rect)
+    
+    bar_w, bar_h = 180, 14
+    bar_rect = pg.Rect(0, 0, bar_w, bar_h)
+    bar_rect.center = (btc_rect.centerx, btc_rect.bottom + 35)
+    pg.draw.rect(screen, (35, 38, 48), bar_rect, border_radius=7)
+    
+    if combo_charge > 0:
+        fill_w = int(bar_w * (combo_charge/100.0))
+        fill_col = (255, 80, 80) if combo_charge >= 85 else ((247, 147, 26) if combo_charge >= 50 else (80, 190, 110))
+        pg.draw.rect(screen, fill_col, (bar_rect.x, bar_rect.y, fill_w, bar_h), border_radius=7)
+        
+    pg.draw.rect(screen, (90, 95, 115), bar_rect, width=1, border_radius=7)
+    combo_multi = 2.0 if combo_charge >= 85 else (1.5 if combo_charge >= 50 else 1.0)
+    combo_lbl = SmallFont.render(f"Combo: {combo_multi}x", True, (220, 220, 220))
+    screen.blit(combo_lbl, combo_lbl.get_rect(center=(bar_rect.centerx, bar_rect.bottom + 14)))
 
     # Draw active modal (Settings / Bug Report)
     modals.Draw(screen)
