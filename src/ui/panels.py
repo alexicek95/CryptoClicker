@@ -27,3 +27,6 @@ stats_panel.midright = (main_window.left - 20, main_window.centery)
 
 money_panel = pg.Rect(0, 0, 210, 64)
 money_panel.midright = (stats_panel.right, stats_panel.top)
+
+achievements_panel = pg.Rect(stats_panel.left, stats_panel.bottom + 15, 98, 42)
+leaderboard_panel = pg.Rect(stats_panel.right - 98, stats_panel.bottom + 15, 98, 42)

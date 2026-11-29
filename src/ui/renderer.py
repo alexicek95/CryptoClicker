@@ -1,7 +1,7 @@
 import pygame as pg
 import src.core.constants as c
 import src.ui.panels as p
-
+from src.core.game_state import ACHIEVEMENTS_DEF
 
 class Renderer:
     def __init__(self, small_font, float_font, btc_img):
@@ -51,6 +51,16 @@ class Renderer:
         screen.blit(bug_lbl, bug_lbl.get_rect(center=p.report_bug_panel.center))
         screen.blit(prg_lbl, prg_lbl.get_rect(center=p.prestige_panel.center))
 
+        ach_col = (105, 105, 105) if p.achievements_panel.collidepoint(mouse_pos) else (80, 80, 80)
+        top_col = (105, 105, 105) if p.leaderboard_panel.collidepoint(mouse_pos) else (80, 80, 80)
+        pg.draw.rect(screen, ach_col, p.achievements_panel, border_radius=10)
+        pg.draw.rect(screen, top_col, p.leaderboard_panel, border_radius=10)
+        
+        ach_txt= self.small_font.render(f"ACH ({len(state.data.get('achievements', []))}/{len(ACHIEVEMENTS_DEF)})", True, "white")
+        top_txt = self.small_font.render("TOP 10", True, (255, 215, 80))
+        screen.blit(ach_txt, ach_txt.get_rect(center=p.achievements_panel.center))
+        screen.blit(top_txt, top_txt.get_rect(center=p.leaderboard_panel.center))
+        
         # Draw current balance 
         money_surf = c.font.render(f"{c.FormatingNumber(state.data['money'])} BTC", True, "white")
         screen.blit(money_surf, money_surf.get_rect(center=p.money_panel.center))
@@ -96,27 +106,29 @@ class Renderer:
         pg.display.flip()
 
     def _DrawStats(self, screen, state):
-        # Format playtime and render all stat lines / Formátování času a vykreslení všech řádků statistik
         data = state.data
-        prestige_multi = state.GetPrestigeMultiplier()
-        eff_click = int(data["btc_per_sec"] * prestige_multi)
-        eff_sec = int(data["btc_per_sec"] * prestige_multi)
-        
+        total_multi = state.GetTotalMultiplier()
+        eff_click = int(data["btc_per_click"] * total_multi)
+        eff_sec = int(data["btc_per_sec"] * total_multi)
+
         total_mins, secs = divmod(data.get("playtime_sec", 0), 60)
         total_hours, mins = divmod(total_mins, 60)
         days, hours = divmod(total_hours, 24)
         stats_lines = [
-            f"Per click: {c.FormatingNumber(data['btc_per_click'])} BTC",
-            f"Passive: {c.FormatingNumber(data['btc_per_sec'])} BTC/s",
+            f"Miner: {data.get('username', 'Anon')}",
+            f"Per click: {c.FormatingNumber(eff_click)} BTC",
+            f"Passive: {c.FormatingNumber(eff_sec)} BTC/s",
+            f"Shards: {data.get('genesis_shards', 0)} ({total_multi:.2f}x)",
             f"Total: {c.FormatingNumber(data.get('total_earned', 0))} BTC",
             f"Clicks: {c.FormatingNumber(data.get('total_clicks', 0))}",
             f"Crits: {c.FormatingNumber(data.get('crit_clicks', 0))}",
             f"Time: {days}d {hours}h {mins}m {secs}s"
         ]
         for idx, line in enumerate(stats_lines):
-            surf = self.small_font.render(line, True, "white" if idx < 2 else (210, 215, 225))
-            screen.blit(surf, (p.stats_panel.x + 15, p.money_panel.bottom + 20 + idx * 28))
-
+            col = (247, 147, 26) if idx == 0 else ((255, 215, 80) if idx == 3 else ("white" if idx < 3 else (210, 215, 225)))
+            surf = self.small_font.render(line, True, col)
+            screen.blit(surf, (p.stats_panel.x + 15, p.money_panel.bottom + 14 + idx * 26))
+    
     def _DrawMainCoin(self, screen, state):
         # Scale and draw main Bitcoin sprite / Změna měřítka a vykreslení hlavní mince
         scaled_w = int(self.btc_img.get_width() * state.btc_scale)

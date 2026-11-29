@@ -1,6 +1,7 @@
 import pygame as pg
 import src.ui.panels as p
 import src.core.save_manager as sm
+import src.core.leaderboard as lb
 from src.ui.effects import FloatingText
 
 def HandleEvents(state, modals, mouse_pos):
@@ -9,6 +10,7 @@ def HandleEvents(state, modals, mouse_pos):
         if event.type == pg.QUIT:
             # Before closing window game will save
             sm.SaveGame(state.data)
+            lb.SubmitScore(state.data)
             return False
         
         if event.type == pg.KEYDOWN:
@@ -28,11 +30,14 @@ def HandleEvents(state, modals, mouse_pos):
                 action = modals.HandleClick(event.pos)
                 if action == "save":
                     sm.SaveGame(state.data)
+                    lb.SubmitScore(state.data)
                     state.floating_texts.append(FloatingText(modals.box.centerx, modals.box.top - 15, "Game Saved!", state.float_font, color=(120, 255, 140)))
                 elif action == "reset":
+                    keep_name = state.data.get("username", "")
                     state.data = sm.ResetSave()
                     state.upgrades = state.CreateUpgrades()
                     state.scroll_y = 0
+                    lb.SubmitScore(state.data)
                     state.floating_texts.append(FloatingText(modals.box.centerx, modals.box.top - 15, "Progress Reset!", state.float_font, color=(255, 100, 100)))
                 elif action == "prestige":
                     gained = state.GetClaimableShards()
@@ -61,6 +66,10 @@ def HandleEvents(state, modals, mouse_pos):
                     modals.Open("bug")
                 elif p.prestige_panel.collidepoint(event.pos):
                     modals.Open("prestige")
+                elif p.achievements_panel.collidepoint(event.pos):
+                    modals.Open("achievements", state)
+                elif p.leaderboard_panel.collidepoint(event.pos):
+                    modals.Open("leaderboard", state)
                 elif state.golden_btc is not None and state.golden_btc.rect.collidepoint(event.pos):
                     state.golden_btc = None
                     state.bull_run_frames = 15 * 60

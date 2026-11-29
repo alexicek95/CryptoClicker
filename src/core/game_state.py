@@ -3,8 +3,20 @@ import pygame as pg
 import src.core.constants as c
 import src.ui.panels as p 
 import src.core.save_manager as sm
+import src.core.leaderboard as lb
 from src.ui.upgrades import UpgradeCard
 from src.ui.effects import FloatingText, GoldenBitcoin
+
+ACHIEVEMENTS_DEF = [
+    ("first_click", "First Block", "Click the coin 1st time", lambda d: d.get("total_clicks", 0) >= 1),
+    ("clicker_100", "Finger Warmup", "Reach 100 clicks", lambda d: d.get("total_clicks", 0) >= 100),
+    ("clicker_1k", "Click Maniac", "Reach 1,000 clicks", lambda d: d.get("total_clicks", 0) >= 1000),
+    ("crit_25", "Lucky Hash", "Land 25 critical clicks", lambda d: d.get("crit_clicks", 0) >= 25),
+    ("rich_10k", "Small Whale", "Earn 10.00K total BTC", lambda d: d.get("total_earned", 0) >= 10_000),
+    ("rich_1m", "Crypto Millionaire", "Earn 1.00M total BTC", lambda d: d.get("total_earned", 0) >= 1_000_000),
+    ("quantum_owner", "Quantum Leap", "Own 1 Quantum Rig", lambda d: d.get("quantum_rig", 0) >= 1),
+    ("first_prestige", "Reborn Chain", "Prestige at least once", lambda d: d.get("genesis_shards", 0) >= 1),
+]
 
 class GameState:
     def __init__(self, small_font, float_font, btc_rect):
@@ -38,6 +50,21 @@ class GameState:
                 FloatingText(btc_rect.centerx, btc_rect.top - 25, f"Offline: +{c.FormatingNumber(offline_btc)}", float_font, color=(120, 255, 140))
             )
     
+    def GetTotalMultiplier(self):
+        shard_multi = 1.0 + self.data.get("genesis_shards", 0) * 0.10
+        ach_multi = 1.0 + len(self.data.get("achievements", [])) * 0.02
+        return shard_multi * ach_multi
+    
+    def CheckAchievements(self):
+        unlocked = self.data.setdefault("achievements", [])
+        for ach_id, title, _, cond in ACHIEVEMENTS_DEF:
+            if ach_id not in unlocked and cond(self.data):
+                unlocked.append(ach_id)
+                self.floating_texts.append(
+                    FloatingText(p.main_window.centerx, p.main_window.top + 55, f"ACHIEVEMENT: {title} (+2%)", self.float_font, color=(110, 220, 255))
+                )
+        
+    
     def GetPrestigeMultiplier(self):
         # +10% permanent income per genesis shard
         return 1.0 + self.data.get("genesis_shards", 0) * 0.10
@@ -68,6 +95,9 @@ class GameState:
         self.scroll_y = 0
         self.combo_charge = 0.0
         self.bull_run_frames = 0
+        self.CheckAchievements()
+        sm.SaveGame(self.data)
+        lb.SubmitScore(self.data)
         return True
             
     def CreateUpgrades(self):
@@ -128,7 +158,7 @@ class GameState:
         if current_time - self.last_tick >= 1000:
             self.data["playtime_sec"] = self.data.get("playtime_sec", 0) + 1
             event_multi = 3 if self.bull_run_frames > 0 else 1
-            prestige_multi = self.GetPrestigeMultiplier()
+            total_multi = self.GetTotalMultiplier()
             passive_earned = self.data.get("btc_per_sec", 0) * event_multi
             if passive_earned > 0:
                 self.data["money"] += passive_earned
@@ -138,6 +168,8 @@ class GameState:
                     FloatingText(self.btc_rect.centerx, self.btc_rect.top - 10, f"+{c.FormatingNumber(passive_earned)}", self.float_font, color=(120, 255, 140))
                 )
             self.last_tick = current_time
+            
+        self.CheckAchievements()
 
         # Decay combo bar and Bull Run timer
         if self.combo_charge > 0:

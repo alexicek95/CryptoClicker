@@ -20,7 +20,9 @@ default_data = {
     "quantum_rig": 0,
     "last_saved": 0,
     "run_earned": 0,
-    "genesis_shards": 0
+    "genesis_shards": 0,
+    "username": "",
+    "achievements": [],
 }
 
 def LoadSave():
