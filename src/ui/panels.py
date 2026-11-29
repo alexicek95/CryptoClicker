@@ -17,6 +17,10 @@ settings_panel.topright = (main_window.left - 185, main_window.top)
 report_bug_panel = pg.Rect(0, 0, 45, 45)
 report_bug_panel.topright = (settings_panel.right + 60, settings_panel.top)
 
+# Top left prestige button
+prestige_panel = pg.Rect(0, 0, 45, 45)
+prestige_panel.topright = (report_bug_panel.right + 60, settings_panel.top)
+
 # Left stats and current balance panels
 stats_panel = pg.Rect(0, 0, 210, 325)
 stats_panel.midright = (main_window.left - 20, main_window.centery)

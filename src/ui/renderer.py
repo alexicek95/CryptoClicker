@@ -23,20 +23,28 @@ class Renderer:
         # Draw top-left buttons (SET / BUG) / Vykreslení horních levých tlačítek
         set_col = (105, 105, 105) if p.settings_panel.collidepoint(mouse_pos) else (80, 80, 80)
         bug_col = (105, 105, 105) if p.report_bug_panel.collidepoint(mouse_pos) else (80, 80, 80)
+        can_prestige = state.GetClaimableShards() > 0
+        prg_base = (175, 115, 25) if can_prestige else (80, 80, 80)
+        prg_hover = (210, 140, 35) if can_prestige else (105, 105, 105)
+        prg_col = prg_hover if p.prestige_panel.collidepoint(mouse_pos) else prg_base
+        
         pg.draw.rect(screen, set_col, p.settings_panel, border_radius=10)
         pg.draw.rect(screen, bug_col, p.report_bug_panel, border_radius=10)
+        pg.draw.rect(screen, prg_col, p.prestige_panel, border_radius=10)
 
         set_lbl = self.small_font.render("SET", True, "white")
         bug_lbl = self.small_font.render("BUG", True, "white")
+        prg_lbl = self.small_font.render("PRG", True, "white")
         screen.blit(set_lbl, set_lbl.get_rect(center=p.settings_panel.center))
         screen.blit(bug_lbl, bug_lbl.get_rect(center=p.report_bug_panel.center))
+        screen.blit(prg_lbl, prg_lbl.get_rect(center=p.prestige_panel.center))
 
         # Draw current balance / Vykreslení aktuálního zůstatku
         money_surf = c.font.render(f"{c.FormatingNumber(state.data['money'])} BTC", True, "white")
         screen.blit(money_surf, money_surf.get_rect(center=p.money_panel.center))
 
         # Draw player stats / Vykreslení statistik hráče
-        self._DrawStats(screen, state.data)
+        self._DrawStats(screen, state)
 
         # Draw clipped upgrade cards / Vykreslení oříznutých karet vylepšení
         if not modals.IsOpen():
@@ -58,14 +66,19 @@ class Renderer:
             screen.blit(buff_surf, buff_surf.get_rect(center=(p.main_window.centerx, p.main_window.top + 25)))
 
         # Draw modals and floating numbers on top / Vykreslení modálních oken a plovoucích čísel navrchu
-        modals.Draw(screen)
+        modals.Draw(screen, state)
         for ft in state.floating_texts:
             ft.draw(screen)
 
         pg.display.flip()
 
-    def _DrawStats(self, screen, data):
+    def _DrawStats(self, screen, state):
         # Format playtime and render all stat lines / Formátování času a vykreslení všech řádků statistik
+        data = state.data
+        prestige_multi = state.GetPrestigeMultiplier()
+        eff_click = int(data["btc_per_sec"] * prestige_multi)
+        eff_sec = int(data["btc_per_sec"] * prestige_multi)
+        
         total_mins, secs = divmod(data.get("playtime_sec", 0), 60)
         total_hours, mins = divmod(total_mins, 60)
         days, hours = divmod(total_hours, 24)

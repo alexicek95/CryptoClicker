@@ -1,5 +1,6 @@
 import webbrowser
 import pygame as pg
+import src.core.constants as c
 
 class ModalManager:
     def __init__(self, center_pos, title_font, btn_font, github_url):
@@ -17,6 +18,7 @@ class ModalManager:
         self.btn_close = pg.Rect(self.box.x + 40, self.box.y + 215, 260, 46)
         
         self.btn_github = pg.Rect(self.box.x + 40, self.box.y + 135, 260, 46)
+        self.btn_prestige = pg.Rect(self.box.x + 40, self.box.y + 155, 260, 46)
         
     def Open(self, modal_name):
         self.active_modal = modal_name
@@ -53,10 +55,14 @@ class ModalManager:
                 webbrowser.open(self.github_url)
                 self.Close()
                 return None
+        
+        elif self.active_modal == "prestige":
+            if self.btn_prestige.collidepoint(pos):
+                return "prestige"
 
         return None
     
-    def Draw(self, surface):
+    def Draw(self, surface, state=None):
         if not self.IsOpen():
             return
         
@@ -90,7 +96,29 @@ class ModalManager:
             surface.blit(info2, info2.get_rect(center=(self.box.centerx, self.box.y + 105)))
             
             self._DrawButton(surface, self.btn_github, "Open GitHub Issues", (55, 95, 160), (75, 120, 195), mouse_pos)
-            
+           
+        elif self.active_modal == "prestige":
+            title = self.title_font.render("Hard Fork (Prestige)", True, (255, 215, 80))
+            surface.blit(title, title.get_rect(center=(self.box.centerx, self.box.y + 32)))
+
+            shards = state.data.get("genesis_shards", 0)
+            claimable = state.GetClaimableShards()
+            bonus_pct = shards * 10
+
+            line1 = self.btn_font.render(f"Genesis Shards: {shards} (+{bonus_pct}%)", True, "white")
+            line2 = self.btn_font.render(f"Run Earned: {c.FormatingNumber(state.data.get('run_earned', 0))} BTC", True, (200, 205, 215))
+            line3 = self.btn_font.render("Requires 1.00M BTC in current run", True, (165, 170, 180))
+
+            surface.blit(line1, line1.get_rect(center=(self.box.centerx, self.box.y + 72)))
+            surface.blit(line2, line2.get_rect(center=(self.box.centerx, self.box.y + 98)))
+            surface.blit(line3, line3.get_rect(center=(self.box.centerx, self.box.y + 124)))
+
+            if claimable > 0:
+                btn_lbl = f"Fork for +{claimable} Shard{'s' if claimable > 1 else ''}"
+                self._DrawButton(surface, self.btn_prestige, btn_lbl, (175, 115, 25), (210, 140, 35), mouse_pos)
+            else:
+                self._DrawButton(surface, self.btn_prestige, "Need 1.00M Run BTC", (65, 65, 70), (65, 65, 70), mouse_pos)
+        
         self._DrawButton(surface, self.btn_close, "Close (ESC)", (80, 80, 85), (105, 105, 110), mouse_pos)
         
     def _DrawButton(self, surface, rect, text, color, hover_color, mouse_pos):

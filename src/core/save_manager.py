@@ -18,7 +18,9 @@ default_data = {
     "asic_miner": 0,
     "mining_farm": 0,
     "quantum_rig": 0,
-    "last_saved": 0   
+    "last_saved": 0,
+    "run_earned": 0,
+    "genesis_shards": 0
 }
 
 def LoadSave():
@@ -60,4 +62,5 @@ def CalculatedOfflineEarnings(data):
         return 0
 
     capped_seconds = min(seconds_afk, 8 * 3600)
+    prestige_multi = 1.0 + data.get("genesis_shards", 0) * 0.10
     return capped_seconds * btc_per_sec

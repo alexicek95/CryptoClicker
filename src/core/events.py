@@ -30,6 +30,11 @@ def HandleEvents(state, modals, mouse_pos):
                     state.upgrades = state.CreateUpgrades()
                     state.scroll_y = 0
                     state.floating_texts.append(FloatingText(modals.box.centerx, modals.box.top - 15, "Progress Reset!", state.float_font, color=(255, 100, 100)))
+                elif action == "prestige":
+                    gained = state.GetClaimableShards()
+                    if state.DoPrestige():
+                        modals.Close()
+                        state.floating_texts.append(FloatingText(p.main_window.centerx, p.main_window.centery - 60, f"HARD FORK! +{gained} SHARDS", state.float_font, color=(255, 215, 80)))
                 
             else:
                 # Handle gameplay clicks
@@ -37,6 +42,8 @@ def HandleEvents(state, modals, mouse_pos):
                     modals.Open("settings")
                 elif p.report_bug_panel.collidepoint(event.pos):
                     modals.Open("bug")
+                elif p.prestige_panel.collidepoint(event.pos):
+                    modals.Open("prestige")
                 elif state.golden_btc is not None and state.golden_btc.rect.collidepoint(event.pos):
                     state.golden_btc = None
                     state.bull_run_frames = 15 * 60

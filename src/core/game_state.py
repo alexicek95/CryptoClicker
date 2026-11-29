@@ -32,10 +32,43 @@ class GameState:
         if offline_btc > 0:
             self.data["money"] += offline_btc
             self.data["total_earned"] = self.data.get("total_earned", 0) + offline_btc
+            self.data["run_earned"] = self.data.get("run_earned", 0) + offline_btc
             self.floating_texts.append(
                 FloatingText(btc_rect.centerx, btc_rect.top - 25, f"Offline: +{c.FormatingNumber(offline_btc)}", float_font, color=(120, 255, 140))
             )
     
+    def GetPrestigeMultiplier(self):
+        # +10% permanent income per genesis shard
+        return 1.0 + self.data.get("genesis_shards", 0) * 0.10
+    
+    def GetClaimableShards(self):
+        # 1 Shard per 1 Mil BTC earned in current session
+        run_earned = self.data.get("run_earned", 0)
+        if run_earned < 1000000:
+            return 0
+        return int((run_earned / 1000000) ** 0.5)
+    
+    def DoPrestige(self):
+        # Reset current run progress in exchange for genesis shards
+        gained = self.GetClaimableShards()
+        if gained <= 0:
+            return False
+        
+        self.data["genesis_shards"] = self.data.get("genesis_shards", 0) + gained
+        self.data["money"] = 0
+        self.data["run_earned"] = 0
+        self.data["btc_per_click"] = 1
+        self.data["btc_per_sec"] = 0
+        
+        for key in ["better_mouse", "usb_miner", "gpu_rig", "overclock_script", "asic_miner", "mining_farm", "quantum_rig"]:
+            self.data[key] = 0
+            
+        self.upgrades = self.CreateUpgrades()
+        self.scroll_y = 0
+        self.combo_charge = 0.0
+        self.bull_run_frames = 0
+        return True
+            
     def CreateUpgrades(self):
         # Build upgrade cards with scaled costs
         card_w = p.upgrade_panel.width - 20
@@ -65,10 +98,12 @@ class GameState:
         is_crit = random.random() < 0.08
         crit_multi = 3.0 if is_crit else 1.0
         event_multi = 3 if self.bull_run_frames > 0 else 1
+        prestige_multi = self.GetPrestigeMultiplier()
 
         earned = int(self.data["btc_per_click"] * combo_multi * crit_multi * event_multi)
         self.data["money"] += earned
         self.data["total_earned"] = self.data.get("total_earned", 0) + earned
+        self.data["run_earned"] = self.data.get("run_earned", 0) + earned
         self.data["total_clicks"] = self.data.get("total_clicks", 0) + 1
         if is_crit:
             self.data["crit_clicks"] = self.data.get("crit_clicks", 0) + 1
@@ -92,10 +127,12 @@ class GameState:
         if current_time - self.last_tick >= 1000:
             self.data["playtime_sec"] = self.data.get("playtime_sec", 0) + 1
             event_multi = 3 if self.bull_run_frames > 0 else 1
+            prestige_multi = self.GetPrestigeMultiplier()
             passive_earned = self.data.get("btc_per_sec", 0) * event_multi
             if passive_earned > 0:
                 self.data["money"] += passive_earned
                 self.data["total_earned"] = self.data.get("total_earned", 0) + passive_earned
+                self.data["run_earned"] = self.data.get("run_earned", 0) + passive_earned
                 self.floating_texts.append(
                     FloatingText(self.btc_rect.centerx, self.btc_rect.top - 10, f"+{c.FormatingNumber(passive_earned)}", self.float_font, color=(120, 255, 140))
                 )
