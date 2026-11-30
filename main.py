@@ -32,12 +32,12 @@ if start_menu.Run(screen, clock):
     modals = ModalManager(p.main_window.center, menu_font, small_font, "https://github.com/alexicek95/CryptoClicker/issues")
     renderer = Renderer(small_font, float_font, crypto_img_btc)
 
-run = True
-while run:
-    mouse_pos = pg.mouse.get_pos()
-    run = HandleEvents(state, modals, mouse_pos)
-    state.Update()
-    renderer.Draw(screen, state, modals, mouse_pos)
-    clock.tick(c.FPS)
+    run = True
+    while run:
+        mouse_pos = pg.mouse.get_pos()
+        run = HandleEvents(state, modals, mouse_pos)
+        state.Update()
+        renderer.Draw(screen, state, modals, mouse_pos)
+        clock.tick(c.FPS)
     
 pg.quit()
