@@ -8,9 +8,10 @@ you click the bitcoin get money and later buy upgrades so it mines for you
 ---
 ## **How to run**
 
-1. Download `CryptoClicker.exe` from releases.
-2. Run `CryptoClicker.exe` (it will auto-create `save.json` on first launch).
-3. If you see only one upgrade now, dont worry if you earn some milestone it will appear to you. 
+1. Download `CryptoClicker.exe` from releases or on [itch.io](https://alexicek95.itch.io/cryptoclicker).
+2. Run `CryptoClicker.exe`, once the game loads, you will see registration there you can choose any username that has not been used yet.
+3. After you enter name, it will close the game and create json file. open it again and you can play.
+4. And if you see only one upgrade now, dont worry if you earn some milestone it will appear to you. 
 
 ---
 ## Why I did this game ?
