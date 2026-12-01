@@ -129,9 +129,9 @@ class GameState:
         is_crit = random.random() < 0.08
         crit_multi = 3.0 if is_crit else 1.0
         event_multi = 3 if self.bull_run_frames > 0 else 1
-        prestige_multi = self.GetPrestigeMultiplier()
+        total_multi = self.GetTotalMultiplier()
 
-        earned = int(self.data["btc_per_click"] * combo_multi * crit_multi * event_multi)
+        earned = int(self.data["btc_per_click"] * total_multi * combo_multi * crit_multi * event_multi)
         self.data["money"] += earned
         self.data["total_earned"] = self.data.get("total_earned", 0) + earned
         self.data["run_earned"] = self.data.get("run_earned", 0) + earned
@@ -159,7 +159,7 @@ class GameState:
             self.data["playtime_sec"] = self.data.get("playtime_sec", 0) + 1
             event_multi = 3 if self.bull_run_frames > 0 else 1
             total_multi = self.GetTotalMultiplier()
-            passive_earned = self.data.get("btc_per_sec", 0) * event_multi
+            passive_earned = int(self.data.get("btc_per_sec", 0) * total_multi * event_multi)
             if passive_earned > 0:
                 self.data["money"] += passive_earned
                 self.data["total_earned"] = self.data.get("total_earned", 0) + passive_earned
