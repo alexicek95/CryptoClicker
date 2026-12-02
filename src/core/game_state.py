@@ -116,7 +116,8 @@ class GameState:
         ]
         cards = []
         for i, (name, base_cost, bonus, upg_type, key) in enumerate(items):
-            scaled_cost = int(base_cost * (1.5 ** self.data.get(key, 0)))
+            lvl = self.data.get(key, 0)
+            scaled_cost = (base_cost * (3 ** lvl)) // (2 ** lvl)
             unlock_threshold = max(0, base_cost - 50)
             cards.append(UpgradeCard(card_x, card_y + i * 74, card_w, 62, name, scaled_cost, bonus, upg_type, key, self.small_font, unlock_threshold))
         return cards

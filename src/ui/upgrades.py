@@ -25,18 +25,18 @@ class UpgradeCard:
         if buy_mode == "MAX":
             while money >= total_cost + temp_cost:
                 total_cost += temp_cost
-                temp_cost = int(temp_cost * 1.5)
+                temp_cost = (temp_cost * 3) // 2
                 count += 1
             if count == 0:
-                return 1, self.cost, int(temp_cost * 1.5)
+                return 1, self.cost, (temp_cost * 3) // 2
             return count, total_cost, temp_cost
         else:
             target = int(buy_mode)
             for _ in range(target):
                 total_cost += temp_cost
-                temp_cost = int(temp_cost * 1.5)
+                temp_cost = (temp_cost * 3) // 2
             return target, total_cost, temp_cost
-    
+        
     def DrawAndBuy(self, surface, data, shop_area, scroll_y=0, buy_mode=1):
         if not self.IsUnlocked(data):
             return

@@ -8,13 +8,21 @@ FPS = 60
 font = pg.font.Font(None, 32)
 
 def FormatingNumber(num):
-    # Format large numbers with K, M, B and other suffixes
+    if num is None:
+        return "0"
+    if num < 0:
+        return "-" + FormatingNumber(-num)
     if num < 1000:
         return str(int(num))
-    suffixes = ["", "K", "M", "B", "T", "Qa", "Qi"]
-    magnitude = 0
-    val = float(num)
-    while abs(val) >= 1000 and magnitude < len(suffixes) - 1:
-        magnitude += 1
-        val /= 1000.0
-    return f"{val:.2f}{suffixes[magnitude]}"
+        
+    num_int = int(num)
+    digits = len(str(num_int))
+    tier = (digits - 1) // 3
+    suffixes = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"]
+    
+    divisor = 10 ** (tier * 3 - 2)
+    short_val = (num_int // divisor) / 100.0
+    
+    if tier < len(suffixes):
+        return f"{short_val:.2f}{suffixes[tier]}"
+    return f"{short_val:.2f}e+{tier * 3}"
