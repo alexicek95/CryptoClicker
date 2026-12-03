@@ -1,8 +1,10 @@
 import pygame as pg
-import src.ui.panels as p
-import src.core.save_manager as sm
+
 import src.core.leaderboard as lb
+import src.core.save_manager as sm
+import src.ui.panels as p
 from src.ui.effects import FloatingText
+
 
 def HandleEvents(state, modals, mouse_pos):
     # Process all user input events
@@ -12,10 +14,10 @@ def HandleEvents(state, modals, mouse_pos):
             sm.SaveGame(state.data)
             lb.SubmitScore(state.data)
             return False
-        
+
         if event.type == pg.KEYDOWN:
-            if event.key == pg.K_ESCAPE:
             # Toggle settings modal with ESC
+            if event.key == pg.K_ESCAPE:
                 if modals.IsOpen():
                     modals.Close()
                 else:
@@ -23,7 +25,7 @@ def HandleEvents(state, modals, mouse_pos):
             elif event.key == pg.K_b and not modals.IsOpen():
                 order = [1, 10, "MAX"]
                 state.buy_mode = order[(order.index(state.buy_mode) + 1) % len(order)]
-                
+
         if event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
             if modals.IsOpen():
                 # Handle modal buttons when open
@@ -33,7 +35,6 @@ def HandleEvents(state, modals, mouse_pos):
                     lb.SubmitScore(state.data)
                     state.floating_texts.append(FloatingText(modals.box.centerx, modals.box.top - 15, "Game Saved!", state.float_font, color=(120, 255, 140)))
                 elif action == "reset":
-                    keep_name = state.data.get("username", "")
                     state.data = sm.ResetSave()
                     state.upgrades = state.CreateUpgrades()
                     state.scroll_y = 0
@@ -44,7 +45,7 @@ def HandleEvents(state, modals, mouse_pos):
                     if state.DoPrestige():
                         modals.Close()
                         state.floating_texts.append(FloatingText(p.main_window.centerx, p.main_window.centery - 60, f"HARD FORK! +{gained} SHARDS", state.float_font, color=(255, 215, 80)))
-                
+
             else:
                 modes = [1, 10, "MAX"]
                 gap = 6
@@ -56,7 +57,7 @@ def HandleEvents(state, modals, mouse_pos):
                         state.buy_mode = mode
                         clicked_mode = True
                         break
-                    
+
                 if clicked_mode:
                     pass
                 # Handle gameplay clicks
@@ -76,7 +77,7 @@ def HandleEvents(state, modals, mouse_pos):
                     state.floating_texts.append(FloatingText(event.pos[0], event.pos[1] - 20, "BULL RUN! 3x INCOME FOR 15s", state.float_font, color=(255, 255, 60)))
                 elif state.btc_rect.collidepoint(event.pos):
                     state.ClickMainCoin(event.pos)
-                        
+
         if event.type == pg.MOUSEWHEEL and not modals.IsOpen():
             # Scroll upgrade list when hovering over shop
             if p.upgrade_panel.collidepoint(mouse_pos):
@@ -85,5 +86,5 @@ def HandleEvents(state, modals, mouse_pos):
                 total_h = unlocked_count * 74 + 20
                 min_scroll = min(0, p.upgrade_panel.height - total_h)
                 state.scroll_y = max(min_scroll, min(0, state.scroll_y))
-                    
+
     return True

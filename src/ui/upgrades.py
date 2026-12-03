@@ -1,5 +1,7 @@
 import pygame as pg
+
 import src.core.constants as c
+
 
 class UpgradeCard:
     def __init__(self, x, y, width, height, name, cost, bonus, upgrade_type, key, font, unlock_at=0):
@@ -16,12 +18,12 @@ class UpgradeCard:
 
     def IsUnlocked(self, data):
         return data.get("total_earned", data["money"]) >= self.unlock_at or data.get(self.key, 0) > 0
-    
+
     def GetBulkInfo(self, money, buy_mode):
         temp_cost = self.cost
         total_cost = 0
         count = 0
-        
+
         if buy_mode == "MAX":
             while money >= total_cost + temp_cost:
                 total_cost += temp_cost
@@ -36,11 +38,11 @@ class UpgradeCard:
                 total_cost += temp_cost
                 temp_cost = (temp_cost * 3) // 2
             return target, total_cost, temp_cost
-        
+
     def DrawAndBuy(self, surface, data, shop_area, scroll_y=0, buy_mode=1):
         if not self.IsUnlocked(data):
             return
-        
+
         self.rect.y = self.base_y + scroll_y
 
         if self.rect.bottom < shop_area.top or self.rect.top > shop_area.bottom:

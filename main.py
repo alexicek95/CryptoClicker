@@ -1,17 +1,21 @@
-import sys
 import os
+import sys
+
 import pygame as pg
+
 import src.core.constants as c
 import src.ui.panels as p
-from src.ui.modals import ModalManager
-from src.ui.start_menu import StartMenu
-from src.core.game_state import GameState
 from src.core.events import HandleEvents
+from src.core.game_state import GameState
+from src.ui.modals import ModalManager
 from src.ui.renderer import Renderer
+from src.ui.start_menu import StartMenu
+
 
 def ResourcePath(relative_path):
     base_path = getattr(sys, '_MEIPASS', os.path.abspath("."))
     return os.path.join(base_path, relative_path)
+
 
 pg.init()
 screen = pg.display.set_mode((c.width, c.height))
@@ -39,5 +43,5 @@ if start_menu.Run(screen, clock):
         state.Update()
         renderer.Draw(screen, state, modals, mouse_pos)
         clock.tick(c.FPS)
-    
+
 pg.quit()
