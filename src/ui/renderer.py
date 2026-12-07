@@ -56,7 +56,7 @@ class Renderer:
         pg.draw.rect(screen, ach_col, p.achievements_panel, border_radius=10)
         pg.draw.rect(screen, top_col, p.leaderboard_panel, border_radius=10)
         
-        ach_txt= self.small_font.render(f"ACH ({len(state.data.get('achievements', []))}/{len(ACHIEVEMENTS_DEF)})", True, "white")
+        ach_txt = self.small_font.render(f"ACH ({len(state.data.get('achievements', []))}/{len(ACHIEVEMENTS_DEF)})", True, "white")
         top_txt = self.small_font.render("TOP 10", True, (255, 215, 80))
         screen.blit(ach_txt, ach_txt.get_rect(center=p.achievements_panel.center))
         screen.blit(top_txt, top_txt.get_rect(center=p.leaderboard_panel.center))
@@ -81,10 +81,21 @@ class Renderer:
 
         # Draw clipped upgrade cards 
         if not modals.IsOpen():
-            screen.set_clip(p.upgrade_panel)
+            screen.set_clip(shop_list_rect)
             for upg in state.upgrades:
-                upg.DrawAndBuy(screen, state.data, p.upgrade_panel, state.scroll_y, state.buy_mode)
+                upg.DrawAndBuy(screen, state.data, shop_list_rect, state.scroll_y, state.buy_mode)
             screen.set_clip(None)
+
+            # Draw scrollbar indicator
+            unlocked_count = sum(1 for u in state.upgrades if u.IsUnlocked(state.data))
+            total_h = 48 + unlocked_count * 74
+            if total_h > p.upgrade_panel.height:
+                bar_area_h = shop_list_rect.height - 8
+                thumb_h = max(24, int(bar_area_h * (shop_list_rect.height / total_h)))
+                max_scroll = total_h - p.upgrade_panel.height
+                scroll_ratio = abs(state.scroll_y) / max_scroll if max_scroll > 0 else 0
+                thumb_y = shop_list_rect.y + 4 + int((bar_area_h - thumb_h) * scroll_ratio)
+                pg.draw.rect(screen, (150, 150, 155), (p.upgrade_panel.right - 5, thumb_y, 3, thumb_h), border_radius=2)
 
         # Draw main coin and combo bar 
         self._DrawMainCoin(screen, state)

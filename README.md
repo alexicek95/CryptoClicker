@@ -62,7 +62,7 @@ i think its because i like clicking/grind games like cookie clicker and wanted t
 ---
 ## **Usage of AI**
 
-I slightly used ai for basic save system, because i didnt know how it works and i think i understand it now, and also for a bit of help with reorganizing the project folder structure in the explorer so the code stays clean + for comments and names for achievements, picking color palettes for things like click or floating effects and UI, and i've had a problems with [main.py](main.py#L12-L15) + some small bugs/errors mostly in ":" or indentation. I mainly just want to learn how to make games, right now I'm starting out in pygame i had some smaller projects that worked, and hopefully one day I'll reach a bigger goal like C++.
+I slightly used ai for basic save system, because i didnt know how it works and i think i understand it now, and also for a bit of help with reorganizing the project folder structure in the explorer so the code stays clean + for comments and names for achievements, picking color palettes for things like click or floating effects and UI, and i've had a problems with [main.py](main.py#L15-L18) + some small bugs/errors mostly in ":" or indentation. I mainly just want to learn how to make games, right now I'm starting out in pygame i had some smaller projects that worked, and hopefully one day I'll reach a bigger goal like C++.
 
 ---
 ## **Pictures**

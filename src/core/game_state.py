@@ -88,7 +88,7 @@ class GameState:
         self.data["btc_per_click"] = 1
         self.data["btc_per_sec"] = 0
         
-        for key in ["better_mouse", "usb_miner", "gpu_rig", "overclock_script", "asic_miner", "mining_farm", "quantum_rig"]:
+        for key in ["better_mouse", "old_laptop", "usb_miner", "gpu_rig", "overclock_script", "asic_miner", "mining_farm", "quantum_rig", "ai_mining", "ai_cluster"]:
             self.data[key] = 0
             
         self.upgrades = self.CreateUpgrades()
@@ -107,18 +107,21 @@ class GameState:
         card_y = p.upgrade_panel.y + 48
         items = [
             ("Better Mouse", 15, 1, "click", "better_mouse"),
-            ("USB Miner", 65, 1, "passive", "usb_miner"),
-            ("Overclock Script", 150, 5, "click", "overclock_script"),
-            ("GPU Rig", 350, 12, "passive", "gpu_rig"),
-            ("ASIC Miner", 1200, 55, "passive", "asic_miner"),
-            ("Mining Farm", 7500, 320, "passive", "mining_farm"),
-            ("Quantum Rig", 50000, 2000, "passive", "quantum_rig"),
+            ("Old Laptop", 65, 1, "passive", "old_laptop"),
+            ("USB Miner", 150, 5, "passive", "usb_miner"),
+            ("Overclock Script", 350, 12, "click", "overclock_script"),
+            ("GPU Rig", 1200, 38, "passive", "gpu_rig"),
+            ("ASIC Miner", 7500, 95, "passive", "asic_miner"),
+            ("Mining Farm", 50000, 780, "passive", "mining_farm"),
+            ("Quantum Rig", 100000, 2000, "passive", "quantum_rig"),
+            ("AI Mining", 500000, 20000, "passive", "ai_mining"),
+            ("AI Cluster", 1000000, 50000, "passive", "ai_cluster")
         ]
         cards = []
         for i, (name, base_cost, bonus, upg_type, key) in enumerate(items):
             lvl = self.data.get(key, 0)
             scaled_cost = (base_cost * (3 ** lvl)) // (2 ** lvl)
-            unlock_threshold = max(0, base_cost - 50)
+            unlock_threshold = int(base_cost * 0.3) if base_cost > 50 else 0
             cards.append(UpgradeCard(card_x, card_y + i * 74, card_w, 62, name, scaled_cost, bonus, upg_type, key, self.small_font, unlock_threshold))
         return cards
     

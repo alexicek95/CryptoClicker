@@ -81,9 +81,9 @@ def HandleEvents(state, modals, mouse_pos):
         if event.type == pg.MOUSEWHEEL and not modals.IsOpen():
             # Scroll upgrade list when hovering over shop
             if p.upgrade_panel.collidepoint(mouse_pos):
-                state.scroll_y += event.y * 25
+                state.scroll_y += event.y * 35
                 unlocked_count = sum(1 for u in state.upgrades if u.IsUnlocked(state.data))
-                total_h = unlocked_count * 74 + 20
+                total_h = 48 + unlocked_count * 74
                 min_scroll = min(0, p.upgrade_panel.height - total_h)
                 state.scroll_y = max(min_scroll, min(0, state.scroll_y))
 
