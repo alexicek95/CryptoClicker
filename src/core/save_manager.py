@@ -49,8 +49,18 @@ def SaveGame(data):
 
 
 def ResetSave():
-    # Wipe progress back to defaults
+    # Wipe progress back to defaults and keep only name
+    current_username = ""
+    try:
+        with open(save_file, "r", encoding="utf-8") as f:
+            old_data = json.load(f)
+            current_username = old_data.get("username", "")
+    except (FileNotFoundError, json.JSONDecodeError):
+        pass
+    
     fresh_data = default_data.copy()
+    fresh_data["achievements"] = []
+    fresh_data["username"] = current_username
     SaveGame(fresh_data)
     return fresh_data
 
@@ -68,4 +78,4 @@ def CalculatedOfflineEarnings(data):
 
     capped_seconds = min(seconds_afk, 8 * 3600)
     prestige_multi = 1.0 + data.get("genesis_shards", 0) * 0.10
-    return capped_seconds * btc_per_sec
+    return int(capped_seconds * btc_per_sec * prestige_multi)
